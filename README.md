@@ -20,6 +20,7 @@ npm run dev:celular  # abre para celulares no mesmo Wi-Fi
 | WhatsApp que recebe os pedidos, endereço | `src/lib/order.ts` (`PHONE`, `ADDRESS`) |
 | Telefone fixo, email, textos das seções | `src/App.tsx` |
 | Cores e estilos | `src/index.css` |
+| Tela de carregamento (só na 1ª visita da sessão) | `index.html` (`#boot`) e `src/lib/boot.ts` |
 | Fotos | `public/img/` |
 
 ## Dados
@@ -27,4 +28,4 @@ npm run dev:celular  # abre para celulares no mesmo Wi-Fi
 Endereço, telefones, email e logo vieram da página do Facebook (`referencia/dados.md`).
 Falta confirmar com o dono: horário, produtos e preços, Instagram, e se faz entrega.
 
-Fotos: `cappuccino-croissant.jpg` e `omelete.jpg` enviadas pelo cliente; as demais são do Wikimedia Commons (créditos no rodapé), provisórias até chegarem fotos da loja.
+Fotos: `cappuccino-croissant.jpg` e `omelete.jpg` enviadas pelo cliente; as demais são do Wikimedia Commons (créditos no rodapé) ou do projeto do café, provisórias até chegarem fotos da loja.
