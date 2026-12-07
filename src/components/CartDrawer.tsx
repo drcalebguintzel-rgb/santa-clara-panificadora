@@ -89,7 +89,7 @@ export function CartDrawer({ menu, open, onClose, cart, onAdd, onSub, onRemove, 
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={spring}>
             <header className="drawer-head">
               <h2 id="cart-title">Seu pedido</h2>
-              <span className="pill">{n} {n === 1 ? 'item' : 'itens'}</span>
+              <span className="count-pill">{n} {n === 1 ? 'item' : 'itens'}</span>
               <button ref={closeRef} className="icon-btn" onClick={onClose} aria-label="Fechar carrinho"><X size={22} /></button>
             </header>
 

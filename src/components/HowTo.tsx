@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bike, Check, Store } from 'lucide-react';
+import { ArrowRight, Bike, Check, Store } from 'lucide-react';
 import { ease } from '@/lib/motion';
 
 // "Como pedir" em scrollytelling: o celular fica parado (sticky) e muda de tela conforme cada passo passa pelo meio da tela.
@@ -34,9 +34,9 @@ export function HowTo() {
   const [step, setStep] = useState(0);
   return (
     <section id="como-pedir" className="sec howto" aria-labelledby="como-pedir-t">
-      <header className="wrap stitle light">
-        <p className="script">Como pedir</p>
-        <h2 id="como-pedir-t">Três toques e o pedido está feito</h2>
+      <header className="wrap howto-head">
+        <p className="eyebrow">Como pedir</p>
+        <h2 id="como-pedir-t">Três toques e o pedido está feito.</h2>
       </header>
       <div className="wrap howto-grid">
         <div className="howto-visual" aria-hidden>
@@ -52,12 +52,12 @@ export function HowTo() {
           <ol className="howto-steps">
             {STEPS.map((s, i) => (
               <motion.li key={s.title} className={i === step ? 'on' : ''} onViewportEnter={() => setStep(i)} viewport={{ amount: .6 }}>
-                <b>{i + 1}</b>
+                <b>{String(i + 1).padStart(2, "0")}</b>
                 <div><h3>{s.title}</h3><p>{s.text}</p></div>
               </motion.li>
             ))}
           </ol>
-          <a className="btn" href="#cardapio">Começar meu pedido</a>
+          <a className="btn pill" href="#cardapio">Começar meu pedido <i className="arr" aria-hidden><ArrowRight size={16} /></i></a>
         </div>
       </div>
     </section>

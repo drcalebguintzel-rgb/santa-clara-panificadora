@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { ArrowUpRight, CakeSlice, Clock, Mail, MapPin, MessageCircle, Phone, ShoppingBag, Wheat } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CakeSlice, Clock, Mail, MapPin, MessageCircle, Phone, ShoppingBag, Wheat } from 'lucide-react';
 import { CartDrawer } from '@/components/CartDrawer';
 import { HowTo } from '@/components/HowTo';
 import { POLICIES, Policy, forgetDevice, isPolicy, type PolicyKey } from '@/components/Policies';
@@ -55,6 +55,30 @@ const CREDITS: [string, string, string][] = [
   ['Horacio Cambeiro', 'Stollen_tradicional%2C_pan_dulce_alem%C3%A1n_de_Navidad_hecho_en_Capiov%C3%AD%2C_Misiones%2C_Argentina.jpg', 'CC BY-SA 3.0'],
   ['Roundhere44', 'Walnut_Pie.jpg', 'CC0'],
 ];
+
+// categorias em círculo na capa (estilo Atlas)
+const CATS = [
+  { label: 'Pães', img: 'img/pao-frances-960.jpg', href: '#cardapio' },
+  { label: 'Confeitaria', img: 'img/red-velvet-960.webp', href: '#cardapio' },
+  { label: 'Café', img: 'img/cappuccino-960.webp', href: '#cardapio' },
+  { label: 'Encomendas', img: 'img/bolo-decorado-960.jpg', href: '#encomendas' },
+];
+
+// seta dentro de um círculo, no fim dos botões pílula
+const Arrow = () => <i className="arr" aria-hidden><ArrowRight size={16} /></i>;
+
+// selo redondo girando devagar, com o "Sc" do logo no meio
+function Seal() {
+  return (
+    <svg className="seal" viewBox="0 0 120 120" aria-hidden>
+      <defs><path id="seal-c" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
+      <circle cx="60" cy="60" r="58" className="seal-bg" />
+      <g className="seal-ring"><text><textPath href="#seal-c">SANTA CLARA · PANIFICADORA · CONFEITARIA ·</textPath></text></g>
+      <circle cx="60" cy="60" r="27" className="seal-in" />
+      <text x="60" y="70" textAnchor="middle" className="seal-sc">Sc</text>
+    </svg>
+  );
+}
 
 // faixa logo abaixo da capa
 const PERKS = [
@@ -154,7 +178,7 @@ export default function App() {
   // foto da capa desce mais devagar que a página (parallax); desligado com "reduzir movimento"
   const calm = useReducedMotion();
   const { scrollY } = useScroll();
-  const heroY = useTransform(scrollY, [0, 800], [0, calm ? 0 : 160]);
+  const heroY = useTransform(scrollY, [0, 800], [0, calm ? 0 : 90]);
   // capa só anima quando a tela de carregamento sai (index.html + lib/boot.ts)
   const [ready, setReady] = useState(false);
   const natal = natalAberto();
@@ -185,38 +209,47 @@ export default function App() {
       {natal && <a className="promo" href="#natal">Encomendas de Natal abertas · peça até {NATAL.pedidosAte} <ArrowUpRight size={15} aria-hidden /></a>}
       <header className="top" id="top">
         <div className="wrap top-bar">
-          <a className="top-tel" href={TEL_HREF}><Phone size={16} /> {TEL}</a>
           <Logo />
+          <nav className="nav" aria-label="Seções">
+            {natal && <a href="#natal" className="nav-natal">Natal</a>}
+            <a href="#produtos">Produtos</a><a href="#cardapio">Cardápio</a><a href="#encomendas">Encomendas</a><a href="#contato">Contato</a>
+          </nav>
           <div className="top-right">
-            <span className={`status ${now.open ? 'on' : ''}`}><i aria-hidden />{now.label}</span>
             <button className="cart-btn" onClick={() => setOpen(true)} aria-label={`Abrir carrinho, ${n} ${n === 1 ? 'item' : 'itens'}`}>
               <ShoppingBag size={20} />
               <AnimatePresence>{n > 0 && <motion.b key={n} initial={{ scale: .4 }} animate={{ scale: 1 }}>{n}</motion.b>}</AnimatePresence>
             </button>
+            <a className="btn pill top-cta" href="#cardapio">Fazer pedido <Arrow /></a>
           </div>
         </div>
-        <nav className="wrap nav" aria-label="Seções">
-          {natal && <a href="#natal" className="nav-natal">Natal</a>}
-          <a href="#produtos">Produtos</a><a href="#cardapio">Cardápio</a><a href="#encomendas">Encomendas</a><a href="#contato">Contato</a>
-        </nav>
       </header>
 
       {page ? <main id="inicio"><Policy page={page} /></main> : (
       <main id="inicio">
         <section className="hero">
-          {/* foto viva: a moldura faz o parallax (motion); a foto respira devagar (CSS .hero-img) */}
-          <motion.div className="hero-media" style={{ y: heroY }}>
-            <img className="hero-img" src="img/cappuccino-croissant.jpg" alt="Cappuccino e croissant numa mesa de madeira" />
-          </motion.div>
-          <motion.div className="wrap hero-in" variants={heroIn} initial="hidden" animate={ready ? 'show' : 'hidden'}>
-            <motion.p className="script" variants={rise}>Padaria e confeitaria em Guaíra</motion.p>
-            <motion.h1 variants={stagger06}><MaskText text="Pão quentinho e confeitaria fina, todo dia." /></motion.h1>
-            <motion.p className="lead" variants={rise}>Pães, bolos, salgados e café da manhã na Av. Thomaz Luiz Zeballos. Monte o pedido aqui e mande direto pro nosso WhatsApp.</motion.p>
-            <motion.div className="hero-cta" variants={rise}>
-              <a className="btn" href="#cardapio">Ver o cardápio</a>
-              <a className="btn ghost light" href="#encomendas">Encomendar bolo</a>
+          <div className="wrap hero-grid">
+            <motion.div className="hero-in" variants={heroIn} initial="hidden" animate={ready ? 'show' : 'hidden'}>
+              <motion.p className="eyebrow" variants={rise}>Padaria &amp; confeitaria · Guaíra-PR <span className={`status ${now.open ? 'on' : ''}`}><i aria-hidden />{now.label}</span></motion.p>
+              <motion.h1 variants={stagger06}><MaskText text="Pão quentinho e confeitaria fina, todo dia." /></motion.h1>
+              <motion.p className="lead" variants={rise}>Pães, bolos, salgados e café da manhã na Av. Thomaz Luiz Zeballos. Monte o pedido aqui e mande direto pro nosso WhatsApp.</motion.p>
+              <motion.div className="hero-cta" variants={rise}>
+                <a className="btn pill" href="#cardapio">Ver o cardápio <Arrow /></a>
+                <a className="text-link" href="#encomendas">Encomendar bolo</a>
+              </motion.div>
+              <motion.ul id="produtos" className="cats" variants={stagger10} aria-label="Categorias">
+                {CATS.map((c) => (
+                  <motion.li key={c.label} variants={rise}>
+                    <a href={c.href} {...lift}><img src={c.img} alt="" /><span>{c.label}</span></a>
+                  </motion.li>
+                ))}
+              </motion.ul>
             </motion.div>
-          </motion.div>
+            {/* foto viva: o arco faz o parallax (motion); a foto respira devagar (CSS .hero-img) */}
+            <motion.div className="hero-media" style={{ y: heroY }} initial={{ opacity: 0 }} animate={ready ? { opacity: 1 } : undefined} transition={{ duration: 1.2 }}>
+              <div className="arch"><img className="hero-img" src="img/cappuccino-croissant.jpg" alt="Cappuccino e croissant numa mesa de madeira" /></div>
+              <Seal />
+            </motion.div>
+          </div>
         </section>
 
         <section className="perks" aria-label="Por que pedir na Santa Clara">
@@ -242,15 +275,6 @@ export default function App() {
             </div>
           </section>
         )}
-
-        <section id="produtos" className="sec tiles-sec">
-          <motion.div className="wrap tiles" variants={stagger10} {...inView}>
-            <motion.a className="tile t-paper" href="#cardapio" variants={rise} {...lift}><div><h3>Pães e salgados</h3><p>Pão francês, pão de queijo, cucas e salgados.</p></div><img src="img/pao-de-queijo-960.webp" alt="" loading="lazy" /></motion.a>
-            <motion.a className="tile t-wood" href="#cardapio" variants={rise} {...lift}><div><h3>Confeitaria</h3><p>Bolos, tortas e doces finos para os seus momentos.</p></div><img src="img/red-velvet-960.webp" alt="" loading="lazy" /></motion.a>
-            <motion.a className="tile t-photo" href="#cardapio" variants={rise} {...lift}><img src="img/omelete.jpg" alt="" loading="lazy" /><div><h3>Café e lanches</h3><p>Café da manhã e lanche da tarde.</p></div></motion.a>
-            <motion.a className="tile t-oak" href="#encomendas" variants={rise} {...lift}><div><h3>Encomendas e festas</h3><p>Bolos, kits de festa, cestas de café, salgados e docinhos.</p></div><img src="img/tortinha-960.webp" alt="" loading="lazy" /></motion.a>
-          </motion.div>
-        </section>
 
         <HowTo />
 
@@ -327,7 +351,7 @@ export default function App() {
             <motion.p className="script" variants={rise}>Bateu a vontade?</motion.p>
             <motion.h2 variants={stagger06}><MaskText text="Monte seu pedido e mande pelo WhatsApp" /></motion.h2>
             <motion.div className="hero-cta" variants={rise}>
-              <a className="btn oak" href="#cardapio">Ver o cardápio</a>
+              <a className="btn pill oak" href="#cardapio">Ver o cardápio <Arrow /></a>
               <a className="btn ghost light" href={waLink()} target="_blank" rel="noopener">Falar no WhatsApp</a>
             </motion.div>
           </motion.div>
