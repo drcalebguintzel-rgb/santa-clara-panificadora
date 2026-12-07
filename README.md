@@ -16,10 +16,15 @@ npm run dev:celular  # abre para celulares no mesmo Wi-Fi
 | Quero mudar | Arquivo |
 |---|---|
 | Itens, preços e descrições (hoje são **de exemplo**) | `src/data/menu.ts` |
+| Natal: itens, datas e quando a seção some (`NATAL`) | `src/data/menu.ts` |
 | Horário de funcionamento (hoje é **de exemplo**) | `src/lib/hours.ts` (`SCHEDULE`) |
 | WhatsApp que recebe os pedidos, endereço | `src/lib/order.ts` (`PHONE`, `ADDRESS`) |
 | Telefone fixo, email, textos das seções | `src/App.tsx` |
-| Cores e estilos | `src/index.css` |
+| Cores e estilos (paleta: madeira `--wood`, madeira escura `--wood-d`, carvalho `--oak`, preto `--ink`, bege `--paper`) | `src/index.css` |
+| Nome, CNPJ, razão social, telefones, e-mail | `src/data/empresa.ts` |
+| Políticas (privacidade, termos, trocas, cookies) | `src/components/Policies.tsx` |
+| Como pedir (scrollytelling) | `src/components/HowTo.tsx` |
+| Rolagem suave (Lenis) | `src/lib/smooth.ts` |
 | Tela de carregamento (só na 1ª visita da sessão) | `index.html` (`#boot`) e `src/lib/boot.ts` |
 | Fotos | `public/img/` |
 
@@ -27,5 +32,6 @@ npm run dev:celular  # abre para celulares no mesmo Wi-Fi
 
 Endereço, telefones, email e logo vieram da página do Facebook (`referencia/dados.md`).
 Falta confirmar com o dono: horário, produtos e preços, Instagram, e se faz entrega.
+Também: **CNPJ e razão social** (`src/data/empresa.ts`) e **revisão das políticas** em `src/components/Policies.tsx` (são modelo, escritas pelo que o site faz; o prazo de cancelamento de encomenda ficou "combinado no WhatsApp").
 
 Fotos: `cappuccino-croissant.jpg` e `omelete.jpg` enviadas pelo cliente; as demais são do Wikimedia Commons (créditos no rodapé) ou do projeto do café, provisórias até chegarem fotos da loja.

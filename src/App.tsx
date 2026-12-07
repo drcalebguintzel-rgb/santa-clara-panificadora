@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, CakeSlice, Clock, Mail, MapPin, MessageCircle, Phone, ShoppingBag, Wheat } from 'lucide-react';
 import { CartDrawer } from '@/components/CartDrawer';
+import { HowTo } from '@/components/HowTo';
+import { POLICIES, Policy, forgetDevice, isPolicy, type PolicyKey } from '@/components/Policies';
+import { EMPRESA } from '@/data/empresa';
 import { Column } from '@/components/Menu';
-import { MENU } from '@/data/menu';
+import { MENU, NATAL, natalAberto } from '@/data/menu';
 import { hideBoot } from '@/lib/boot';
 import { SCHEDULE, hhmm, status } from '@/lib/hours';
-import { ease, group, inView, moved, rise, unveil } from '@/lib/motion';
+import { group, inView, maskWord, moved, rise, unveil } from '@/lib/motion';
+import { jumpTo, startSmoothScroll } from '@/lib/smooth';
 import { ADDRESS, EMPTY_INFO, brl, count, total, waLink, type Cart, type OrderInfo } from '@/lib/order';
 
 // variantes fixas fora do componente: o App re-renderiza a cada mudança no carrinho
@@ -14,6 +19,7 @@ const stagger12 = group(.12);
 const stagger10 = group(.1);
 const stagger15 = group(.15);
 const stagger08 = group(.08);
+const stagger06 = group(.06);
 const heroIn = group(.14, .25); // começa enquanto a cortina do carregamento sobe
 
 // bloco de produto sobe só com o mouse mexendo (classe direto no DOM pra não re-renderizar a página)
@@ -22,10 +28,7 @@ const lift = {
   onPointerLeave: (e: React.PointerEvent<HTMLElement>) => { if (e.currentTarget.classList.contains('lift')) e.currentTarget.classList.remove('lift'); },
 };
 
-const TEL = '(44) 3642-2836', TEL_HREF = 'tel:+554436422836';
-const WA_TEXT = '(44) 99873-9950';
-const EMAIL = 'santaclara2836@gmail.com';
-const FACEBOOK = 'https://www.facebook.com/SantaClaraPanificadoraeConfeitaria/';
+const { tel: TEL, telHref: TEL_HREF, whatsapp: WA_TEXT, email: EMAIL, facebook: FACEBOOK } = EMPRESA;
 const MAP_Q = encodeURIComponent(`${ADDRESS}, Guaíra - PR`);
 
 const CREDITS: [string, string, string][] = [
@@ -46,11 +49,16 @@ const CREDITS: [string, string, string][] = [
   ['Horacio Cambeiro', 'Coxinhas_made_in_Puerto_Iguaz%C3%BA%2C_Misiones%2C_Argentina.jpg', 'CC BY-SA 3.0'],
   ['Keijuu', 'Brigadeiros_decorados.jpg', 'CC BY-SA 4.0'],
   ['Garry Knight', 'Fruit_tart_with_kiwi%2C_peach%2C_and_raspberry.jpg', 'CC BY-SA 2.0'],
+  ['N i c o l a', 'Panettone_-_Nicolettone_2017_-_IMG_7085_(31752542285).jpg', 'CC BY 2.0'],
+  ['Juan Emilio Prades Bel', 'Panettone_italiano._Pan_dulce_de_Navidad.jpg', 'CC BY 4.0'],
+  ['Ocdp', 'French_toast_001.jpg', 'CC0'],
+  ['Horacio Cambeiro', 'Stollen_tradicional%2C_pan_dulce_alem%C3%A1n_de_Navidad_hecho_en_Capiov%C3%AD%2C_Misiones%2C_Argentina.jpg', 'CC BY-SA 3.0'],
+  ['Roundhere44', 'Walnut_Pie.jpg', 'CC0'],
 ];
 
 // faixa logo abaixo da capa
 const PERKS = [
-  { Icon: Wheat, title: 'Fornadas o dia todo', text: 'Pão francês saindo do forno várias vezes ao dia.' },
+  { Icon: Wheat, title: 'Da padaria pra sua mesa', text: 'Pães, cucas, salgados e confeitaria.' },
   { Icon: CakeSlice, title: 'Encomendas com data marcada', text: 'Bolos, tortas, salgados e docinhos para festas.' },
   { Icon: MessageCircle, title: 'Pedido pelo WhatsApp', text: 'Monte aqui no site e envie pronto, sem ligar.' },
   { Icon: MapPin, title: 'Fácil de chegar', text: `${ADDRESS} · Guaíra-PR.` },
@@ -97,14 +105,39 @@ function Logo({ small }: { small?: boolean }) {
   );
 }
 
-function Title({ script, children, light }: { script: string; children: React.ReactNode; light?: boolean }) {
+// texto por máscara: as palavras sobem de dentro da linha; o pai (variants "show") dispara
+function MaskText({ text }: { text: string }) {
+  // o espaço fica fora da janela: dentro de um inline-block ele some
+  return <>{text.split(' ').map((w, i) => <Fragment key={i}>{i > 0 && ' '}<span className="mask"><motion.span variants={maskWord}>{w}</motion.span></span></Fragment>)}</>;
+}
+
+function Title({ script, children, light }: { script: string; children: string; light?: boolean }) {
   return (
     <motion.header className={`stitle ${light ? 'light' : ''}`} variants={stagger12} {...inView}>
       <motion.p className="script" variants={rise}>{script}</motion.p>
-      <motion.h2 variants={rise}>{children}</motion.h2>
+      <motion.h2 variants={stagger06}><MaskText text={children} /></motion.h2>
     </motion.header>
   );
 }
+
+// aviso de privacidade na 1ª visita (não há cookies de rastreamento pra aceitar; só informa e leva à política)
+function PrivacyNotice() {
+  const [show, setShow] = useState(() => { try { return !localStorage.getItem('sc-aviso'); } catch { return false; } });
+  const ok = () => { try { localStorage.setItem('sc-aviso', '1'); } catch { /* sem armazenamento */ } setShow(false); };
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div className="notice" role="region" aria-label="Aviso de privacidade" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}>
+          <p>Este site não usa cookies de rastreamento. O carrinho fica só no seu aparelho e o mapa do Google só carrega se você pedir. <a href="#privacidade">Política de privacidade</a></p>
+          <button type="button" className="btn oak" onClick={ok}>Entendi</button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// rota atual: uma das políticas (#privacidade...) ou o site (null)
+const pageOf = (): PolicyKey | null => { const h = decodeURIComponent(location.hash.slice(1)); return isPolicy(h) ? h : null; };
 
 export default function App() {
   const [cart, setCart] = usePersist<Cart>('sc-cart', {});
@@ -124,11 +157,32 @@ export default function App() {
   const heroY = useTransform(scrollY, [0, 800], [0, calm ? 0 : 160]);
   // capa só anima quando a tela de carregamento sai (index.html + lib/boot.ts)
   const [ready, setReady] = useState(false);
+  const natal = natalAberto();
   useEffect(() => { hideBoot().then(() => setReady(true)); }, []);
+  useEffect(() => startSmoothScroll(), []);
+  const [mapOn, setMapOn] = useState(false);
+
+  // políticas abrem no lugar do site com view transition (navegador sem suporte: troca direto)
+  const [page, setPage] = useState(pageOf);
+  const pageRef = useRef(page);
+  useEffect(() => {
+    const onHash = () => {
+      const next = pageOf();
+      if (next === pageRef.current) return; // âncora dentro da mesma tela: o navegador rola sozinho
+      pageRef.current = next;
+      const swap = () => flushSync(() => setPage(next));
+      const done = () => jumpTo(next ? null : document.getElementById(location.hash.slice(1)));
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const vt = document.startViewTransition(swap); vt.ready.catch(() => {}); vt.updateCallbackDone.then(done); } // transição pulada não é erro
+      else { swap(); done(); }
+    };
+    addEventListener('hashchange', onHash);
+    return () => removeEventListener('hashchange', onHash);
+  }, []);
 
   return (
     <>
       <a className="skip" href="#cardapio">Pular para o cardápio</a>
+      {natal && <a className="promo" href="#natal">Encomendas de Natal abertas · peça até {NATAL.pedidosAte} <ArrowUpRight size={15} aria-hidden /></a>}
       <header className="top" id="top">
         <div className="wrap top-bar">
           <a className="top-tel" href={TEL_HREF}><Phone size={16} /> {TEL}</a>
@@ -142,17 +196,21 @@ export default function App() {
           </div>
         </div>
         <nav className="wrap nav" aria-label="Seções">
+          {natal && <a href="#natal" className="nav-natal">Natal</a>}
           <a href="#produtos">Produtos</a><a href="#cardapio">Cardápio</a><a href="#encomendas">Encomendas</a><a href="#contato">Contato</a>
         </nav>
       </header>
 
-      <main>
+      {page ? <main id="inicio"><Policy page={page} /></main> : (
+      <main id="inicio">
         <section className="hero">
-          <motion.img className="hero-img" style={{ y: heroY }} initial={{ scale: 1.08 }} animate={ready ? { scale: 1 } : undefined} transition={{ duration: 1.8, ease }}
-            src="img/cappuccino-croissant.jpg" alt="Cappuccino e croissant numa mesa de madeira" />
+          {/* foto viva: a moldura faz o parallax (motion); a foto respira devagar (CSS .hero-img) */}
+          <motion.div className="hero-media" style={{ y: heroY }}>
+            <img className="hero-img" src="img/cappuccino-croissant.jpg" alt="Cappuccino e croissant numa mesa de madeira" />
+          </motion.div>
           <motion.div className="wrap hero-in" variants={heroIn} initial="hidden" animate={ready ? 'show' : 'hidden'}>
             <motion.p className="script" variants={rise}>Padaria e confeitaria em Guaíra</motion.p>
-            <motion.h1 variants={rise}>Pão quentinho e confeitaria fina, todo dia.</motion.h1>
+            <motion.h1 variants={stagger06}><MaskText text="Pão quentinho e confeitaria fina, todo dia." /></motion.h1>
             <motion.p className="lead" variants={rise}>Pães, bolos, salgados e café da manhã na Av. Thomaz Luiz Zeballos. Monte o pedido aqui e mande direto pro nosso WhatsApp.</motion.p>
             <motion.div className="hero-cta" variants={rise}>
               <a className="btn" href="#cardapio">Ver o cardápio</a>
@@ -169,23 +227,36 @@ export default function App() {
           </motion.ul>
         </section>
 
+        {natal && (
+          <section id="natal" className="sec natal-sec">
+            <div className="wrap order-grid">
+              <div>
+                <Title script="Natal Santa Clara">Sua ceia encomendada com a gente</Title>
+                <motion.p className="lead" variants={rise} {...inView}>Panetone, chocotone, rabanada e torta de nozes pra sua ceia. Escolha os itens, marque o dia da retirada e o pedido vai pronto pro WhatsApp.</motion.p>
+                <motion.ul className="natal-dates" variants={stagger10} {...inView}>
+                  <motion.li variants={rise}><b>{NATAL.pedidosAte}</b>último dia pra encomendar</motion.li>
+                  <motion.li variants={rise}><b>{NATAL.retiradaAte}</b>última retirada antes da ceia</motion.li>
+                </motion.ul>
+              </div>
+              <Column cat="natal" menu={MENU} cart={cart} onAdd={add} onSub={sub} delay={.15} />
+            </div>
+          </section>
+        )}
+
         <section id="produtos" className="sec tiles-sec">
           <motion.div className="wrap tiles" variants={stagger10} {...inView}>
-            <motion.a className="tile t-paper" href="#cardapio" variants={rise} {...lift}><div><h3>Pães e salgados</h3><p>Pão francês a toda hora, pão de queijo, cucas e salgados.</p></div><img src="img/pao-de-queijo-960.webp" alt="" loading="lazy" /></motion.a>
-            <motion.a className="tile t-wine" href="#cardapio" variants={rise} {...lift}><div><h3>Confeitaria</h3><p>Bolos, tortas e doces finos para os seus momentos.</p></div><img src="img/red-velvet-960.webp" alt="" loading="lazy" /></motion.a>
+            <motion.a className="tile t-paper" href="#cardapio" variants={rise} {...lift}><div><h3>Pães e salgados</h3><p>Pão francês, pão de queijo, cucas e salgados.</p></div><img src="img/pao-de-queijo-960.webp" alt="" loading="lazy" /></motion.a>
+            <motion.a className="tile t-wood" href="#cardapio" variants={rise} {...lift}><div><h3>Confeitaria</h3><p>Bolos, tortas e doces finos para os seus momentos.</p></div><img src="img/red-velvet-960.webp" alt="" loading="lazy" /></motion.a>
             <motion.a className="tile t-photo" href="#cardapio" variants={rise} {...lift}><img src="img/omelete.jpg" alt="" loading="lazy" /><div><h3>Café e lanches</h3><p>Café da manhã e lanche da tarde.</p></div></motion.a>
-            <motion.a className="tile t-gold" href="#encomendas" variants={rise} {...lift}><div><h3>Encomendas e festas</h3><p>Bolo decorado, salgados e docinhos por cento.</p></div><img src="img/tortinha-960.webp" alt="" loading="lazy" /></motion.a>
+            <motion.a className="tile t-oak" href="#encomendas" variants={rise} {...lift}><div><h3>Encomendas e festas</h3><p>Bolos, kits de festa, cestas de café, salgados e docinhos.</p></div><img src="img/tortinha-960.webp" alt="" loading="lazy" /></motion.a>
           </motion.div>
         </section>
 
+        <HowTo />
+
         <section id="cardapio" className="sec menu-sec">
           <div className="wrap">
-            <Title script="Cardápio">Feito aqui, todo dia</Title>
-            <motion.ol className="how" aria-label="Como pedir" variants={stagger12} {...inView}>
-              <motion.li variants={rise}><b>1</b>Toque no + pra juntar no carrinho</motion.li>
-              <motion.li variants={rise}><b>2</b>Escolha retirada ou entrega</motion.li>
-              <motion.li variants={rise}><b>3</b>O pedido vai prontinho pro WhatsApp</motion.li>
-            </motion.ol>
+            <Title script="Cardápio">Escolha, toque no + e pronto</Title>
             <div className="board">
               {(['paes', 'confeitaria', 'lanches'] as const).map((c, i) => <Column key={c} cat={c} menu={MENU} cart={cart} onAdd={add} onSub={sub} delay={i * .12} />)}
             </div>
@@ -225,8 +296,18 @@ export default function App() {
           <div className="wrap">
             <Title script="Visite a gente">Nossa localização e contato</Title>
             <motion.div className="contact" variants={stagger15} {...inView}>
-              <motion.iframe variants={rise} className="map" title="Mapa da Santa Clara Panificadora" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-                src={`https://www.google.com/maps?q=${MAP_Q}&output=embed`} />
+              {/* mapa do Google só carrega com o toque da pessoa (ele grava cookies do Google) */}
+              {mapOn ? (
+                <iframe className="map" title="Mapa da Santa Clara Panificadora" referrerPolicy="no-referrer-when-downgrade"
+                  src={`https://www.google.com/maps?q=${MAP_Q}&output=embed`} />
+              ) : (
+                <motion.div className="map map-off" variants={rise}>
+                  <MapPin size={34} aria-hidden />
+                  <p>{ADDRESS} · Guaíra-PR</p>
+                  <button type="button" className="btn" onClick={() => setMapOn(true)}>Mostrar mapa</button>
+                  <small>Carrega o Google Maps, que pode usar cookies do Google.</small>
+                </motion.div>
+              )}
               <motion.ul className="info" variants={stagger08}>
                 <motion.li variants={rise}><MapPin aria-hidden /><div><b>Endereço</b>{ADDRESS} · Guaíra-PR<a href={`https://www.google.com/maps/dir/?api=1&destination=${MAP_Q}`} target="_blank" rel="noopener">Como chegar →</a></div></motion.li>
                 <motion.li variants={rise}><Phone aria-hidden /><div><b>Telefone</b><a href={TEL_HREF}>{TEL}</a></div></motion.li>
@@ -244,14 +325,15 @@ export default function App() {
         <section className="cta" style={{ backgroundImage: 'url(img/pao-frances-960.jpg)' }}>
           <motion.div className="wrap cta-in" variants={stagger12} {...inView}>
             <motion.p className="script" variants={rise}>Bateu a vontade?</motion.p>
-            <motion.h2 variants={rise}>Monte seu pedido e mande pelo WhatsApp</motion.h2>
+            <motion.h2 variants={stagger06}><MaskText text="Monte seu pedido e mande pelo WhatsApp" /></motion.h2>
             <motion.div className="hero-cta" variants={rise}>
-              <a className="btn gold" href="#cardapio">Ver o cardápio</a>
+              <a className="btn oak" href="#cardapio">Ver o cardápio</a>
               <a className="btn ghost light" href={waLink()} target="_blank" rel="noopener">Falar no WhatsApp</a>
             </motion.div>
           </motion.div>
         </section>
       </main>
+      )}
 
       <footer className="foot">
         <div className="wrap foot-grid">
@@ -260,6 +342,11 @@ export default function App() {
             <p>Pães, bolos, salgados e encomendas para festas em Guaíra-PR.</p>
             <a href={FACEBOOK} target="_blank" rel="noopener">Facebook <ArrowUpRight size={14} aria-hidden /></a>
           </div>
+          <nav aria-label="Políticas">
+            <h3>Políticas</h3>
+            {(Object.keys(POLICIES) as PolicyKey[]).map((k) => <a key={k} href={`#${k}`}>{POLICIES[k]}</a>)}
+            <button type="button" className="foot-forget" onClick={forgetDevice}>Apagar meus dados deste aparelho</button>
+          </nav>
           <nav aria-label="Rodapé">
             <h3>Navegue</h3>
             <a href="#produtos">Produtos</a><a href="#cardapio">Cardápio</a><a href="#encomendas">Encomendas</a><a href="#contato">Contato</a>
@@ -277,7 +364,7 @@ export default function App() {
           </div>
         </div>
         <div className="wrap foot-bottom">
-          <p>© {new Date().getFullYear()} Santa Clara Panificadora &amp; Confeitaria</p>
+          <p>© {new Date().getFullYear()} {EMPRESA.razaoSocial || EMPRESA.nome}{EMPRESA.cnpj && ` · CNPJ ${EMPRESA.cnpj}`} · {ADDRESS}, {EMPRESA.cidade}</p>
           <p className="credits">Privacidade: o site não coleta nem guarda dados pessoais. O pedido vai direto para o nosso WhatsApp e o carrinho fica só no seu aparelho.</p>
           <details className="credits">
             <summary>Créditos das fotos (Wikimedia Commons)</summary>
@@ -296,6 +383,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      <PrivacyNotice />
       <CartDrawer menu={MENU} open={open} onClose={close} cart={cart} onAdd={add} onSub={sub} onRemove={remove} onClear={() => setCart({})} info={info} setInfo={setInfo} />
     </>
   );

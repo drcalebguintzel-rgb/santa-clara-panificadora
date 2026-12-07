@@ -4,6 +4,7 @@ import { ArrowLeft, Bike, MessageCircle, PartyPopper, Plus, ShoppingBag, Store, 
 import { Stepper } from '@/components/Menu';
 import type { MenuItem } from '@/data/menu';
 import { ADDRESS, brl, count, hasOrder, lines, message, suggest, total, validate, waLink, type Cart, type OrderInfo } from '@/lib/order';
+import { pauseScroll } from '@/lib/smooth';
 
 const spring = { type: 'spring' as const, stiffness: 380, damping: 34 };
 
@@ -52,10 +53,20 @@ export function CartDrawer({ menu, open, onClose, cart, onAdd, onSub, onRemove, 
     if (!open) return;
     setSent(false);
     closeRef.current?.focus();
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Esc fecha; Tab fica preso dentro da gaveta (teclado não "vaza" pra página de trás)
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose();
+      if (e.key !== 'Tab') return;
+      const f = [...document.querySelectorAll<HTMLElement>('.drawer button, .drawer input, .drawer textarea, .drawer a[href]')].filter((el) => !el.hasAttribute('disabled'));
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     document.documentElement.style.overflow = 'hidden';
+    pauseScroll(true);
     addEventListener('keydown', esc);
-    return () => { removeEventListener('keydown', esc); document.documentElement.style.overflow = ''; };
+    return () => { removeEventListener('keydown', esc); document.documentElement.style.overflow = ''; pauseScroll(false); };
   }, [open, onClose]);
 
   const send = () => {
@@ -82,7 +93,7 @@ export function CartDrawer({ menu, open, onClose, cart, onAdd, onSub, onRemove, 
               <button ref={closeRef} className="icon-btn" onClick={onClose} aria-label="Fechar carrinho"><X size={22} /></button>
             </header>
 
-            <div className="drawer-body">
+            <div className="drawer-body" data-lenis-prevent>
               {sent ? (
                 <motion.div className="done" initial={{ opacity: 0, scale: .95 }} animate={{ opacity: 1, scale: 1 }} transition={spring}>
                   <PartyPopper size={44} className="done-icon" />
@@ -180,11 +191,11 @@ export function CartDrawer({ menu, open, onClose, cart, onAdd, onSub, onRemove, 
             {!sent && n > 0 && (
               <footer className="drawer-foot">
                 <div className="sum">
-                  <span>Total estimado{info.mode === 'entrega' && <small> + entrega</small>}</span>
+                  <span>Total estimado{info.mode === 'entrega' && <small> + taxa de entrega, combinada no WhatsApp antes de confirmar</small>}</span>
                   <strong>{brl(total(cart, menu))}</strong>
                 </div>
                 <button className="btn send" onClick={send}><MessageCircle size={20} /> Enviar pedido no WhatsApp</button>
-                <p className="privacy">Seus dados vão só na mensagem do WhatsApp. O site não guarda nada; o carrinho fica salvo apenas neste aparelho.</p>
+                <p className="privacy">Seus dados vão só na mensagem do WhatsApp. O site não guarda nada; o carrinho fica salvo apenas neste aparelho. <a href="#privacidade" onClick={onClose}>Política de privacidade</a></p>
               </footer>
             )}
           </motion.aside>

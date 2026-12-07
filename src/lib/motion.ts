@@ -21,6 +21,12 @@ export const unveil: Variants = {
 // rolar a página com o mouse parado também dispara enter/leave; só conta mouse que se mexeu de verdade
 export const moved = (e: PointerEvent) => e.pointerType === 'mouse' && (e.movementX !== 0 || e.movementY !== 0);
 
+// texto por máscara: cada palavra sobe de dentro de uma "janela" que corta o que passa da linha
+export const maskWord: Variants = {
+  hidden: { y: '110%' },
+  show: { y: '0%', transition: { duration: .9, ease } },
+};
+
 // pai que solta os filhos um depois do outro
 export const group = (stagger = .08, delay = 0): Variants => ({
   hidden: {},

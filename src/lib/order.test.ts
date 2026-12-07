@@ -42,6 +42,13 @@ assert.ok(!message(cart, soldOut, info).includes('Cappuccino'));
 // "pra acompanhar": primeiro o que falta de cada tipo, nunca encomenda, esgotado ou o que já está no carrinho
 assert.deepEqual(suggest({ 'pao-frances': 2 }, MENU).map((m) => m.id), ['cafe', 'fatia-bolo', 'pao-de-queijo']);
 assert.deepEqual(suggest({ cafe: 1 }, soldOut, 2).map((m) => m.id), ['pao-frances', 'fatia-bolo']);
-assert.ok(suggest({}, MENU, 99).every((m) => m.category !== 'encomendas'));
+assert.ok(suggest({}, MENU, 99).every((m) => m.category !== 'encomendas' && m.category !== 'natal'));
+
+// Natal também é encomenda: pede data e sai em seção própria, antes das encomendas
+const xmas = { panetone: 2, 'kit-festa': 1 };
+assert.equal(hasOrder({ panetone: 1 }, MENU), true);
+const xm = message(xmas, MENU, { ...info, mode: 'retirada', date: '2026-12-23' });
+assert.ok(xm.includes('*NATAL*\n2x Panetone (500 g) — R$'));
+assert.ok(xm.indexOf('*NATAL*') < xm.indexOf('*ENCOMENDAS*'));
 
 console.log('order.test ok');

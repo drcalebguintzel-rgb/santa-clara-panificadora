@@ -29,11 +29,13 @@ export function lines(cart: Cart, menu: MenuItem[]) {
 
 export const total = (cart: Cart, menu: MenuItem[]) => lines(cart, menu).reduce((s, l) => s + l.subtotal, 0);
 export const count = (cart: Cart, menu: MenuItem[]) => lines(cart, menu).reduce((s, l) => s + l.qty, 0);
-export const hasOrder = (cart: Cart, menu: MenuItem[]) => lines(cart, menu).some((l) => l.item.category === 'encomendas');
+// itens feitos sob encomenda: pedem data e nunca entram nas sugestões do carrinho
+const BY_DATE: Category[] = ['natal', 'encomendas'];
+export const hasOrder = (cart: Cart, menu: MenuItem[]) => lines(cart, menu).some((l) => BY_DATE.includes(l.item.category));
 
 // "pra acompanhar" no carrinho: um item de cada tipo que ainda falta, depois o resto; nunca encomenda nem esgotado
 export function suggest(cart: Cart, menu: MenuItem[], max = 3): MenuItem[] {
-  const pool = menu.filter((m) => m.available !== false && m.category !== 'encomendas' && !((cart[m.id] ?? 0) > 0));
+  const pool = menu.filter((m) => m.available !== false && !BY_DATE.includes(m.category) && !((cart[m.id] ?? 0) > 0));
   const have = new Set(lines(cart, menu).map((l) => l.item.category));
   const firsts = (['paes', 'lanches', 'confeitaria'] as Category[]).filter((c) => !have.has(c))
     .map((c) => pool.find((m) => m.category === c)).filter((m): m is MenuItem => !!m);
@@ -50,12 +52,12 @@ export function validate(info: OrderInfo, needsDate: boolean): Partial<Record<ke
   return e;
 }
 
-const SECTION: Record<Category, string> = { paes: 'PÃES E SALGADOS', confeitaria: 'CONFEITARIA', lanches: 'CAFÉ E LANCHES', encomendas: 'ENCOMENDAS' };
+const SECTION: Record<Category, string> = { paes: 'PÃES E SALGADOS', confeitaria: 'CONFEITARIA', lanches: 'CAFÉ E LANCHES', natal: 'NATAL', encomendas: 'ENCOMENDAS' };
 const PAY = { pix: 'Pix', cartao: 'Cartão', dinheiro: 'Dinheiro' };
 const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
 const dmy = (iso: string) => iso.split('-').reverse().join('/');
 
-// Texto organizado por seção (pães, confeitaria, lanches, encomendas) para quem separa o pedido.
+// Texto organizado por seção (pães, confeitaria, lanches, natal, encomendas) para quem separa o pedido.
 export function message(cart: Cart, menu: MenuItem[], info: OrderInfo) {
   const ls = lines(cart, menu);
   const out: string[] = ['*NOVO PEDIDO · Santa Clara Panificadora*', ''];
