@@ -7,7 +7,7 @@ import { HowTo } from '@/components/HowTo';
 import { POLICIES, Policy, forgetDevice, isPolicy, type PolicyKey } from '@/components/Policies';
 import { EMPRESA } from '@/data/empresa';
 import { Column } from '@/components/Menu';
-import { MENU, NATAL, natalAberto } from '@/data/menu';
+import { MENU, NATAL, natalAberto, type MenuItem } from '@/data/menu';
 import { hideBoot } from '@/lib/boot';
 import { SCHEDULE, hhmm, status } from '@/lib/hours';
 import { group, inView, maskWord, moved, rise, unveil } from '@/lib/motion';
@@ -175,7 +175,16 @@ export default function App() {
   const sub = (id: string) => setCart((c) => { const q = (c[id] ?? 0) - 1; const n = { ...c }; if (q > 0) n[id] = q; else delete n[id]; return n; });
   const remove = (id: string) => setCart((c) => { const n = { ...c }; delete n[id]; return n; });
   const close = useCallback(() => setOpen(false), []);
-  const n = count(cart, MENU);
+  // cardápio: começa com o do código e troca pelo do banco quando chega (o painel muda lá). Banco fora do ar: fica o do código.
+  const [menu, setMenu] = useState<MenuItem[]>(MENU);
+  useEffect(() => {
+    let alive = true;
+    import('@/lib/repo').then(({ repo }) => (repo.mode === 'off' ? null : repo.list()))
+      .then((m) => { if (alive && m?.length) setMenu(m); })
+      .catch(() => { /* sem banco: segue com o cardápio do código */ });
+    return () => { alive = false; };
+  }, []);
+  const n = count(cart, menu);
   // foto da capa desce mais devagar que a página (parallax); desligado com "reduzir movimento"
   const calm = useReducedMotion();
   const { scrollY } = useScroll();
@@ -272,7 +281,7 @@ export default function App() {
                   <motion.li variants={rise}><b>{NATAL.retiradaAte}</b>última retirada antes da ceia</motion.li>
                 </motion.ul>
               </div>
-              <Column cat="natal" menu={MENU} cart={cart} onAdd={add} onSub={sub} delay={.15} />
+              <Column cat="natal" menu={menu} cart={cart} onAdd={add} onSub={sub} delay={.15} />
             </div>
           </section>
         )}
@@ -283,7 +292,7 @@ export default function App() {
           <div className="wrap">
             <Title script="Cardápio">Escolha, toque no + e pronto</Title>
             <div className="board">
-              {(['paes', 'confeitaria', 'lanches'] as const).map((c, i) => <Column key={c} cat={c} menu={MENU} cart={cart} onAdd={add} onSub={sub} delay={i * .12} />)}
+              {(['paes', 'confeitaria', 'lanches'] as const).map((c, i) => <Column key={c} cat={c} menu={menu} cart={cart} onAdd={add} onSub={sub} delay={i * .12} />)}
             </div>
           </div>
         </section>
@@ -299,7 +308,7 @@ export default function App() {
                 <motion.li variants={rise}><b>3</b>Combine sabores e prazo com a gente</motion.li>
               </motion.ol>
             </div>
-            <Column cat="encomendas" menu={MENU} cart={cart} onAdd={add} onSub={sub} delay={.15} />
+            <Column cat="encomendas" menu={menu} cart={cart} onAdd={add} onSub={sub} delay={.15} />
           </div>
         </section>
 
@@ -403,13 +412,13 @@ export default function App() {
       <AnimatePresence>
         {n > 0 && !open && (
           <motion.button className="float-cart" onClick={() => setOpen(true)} initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}>
-            <ShoppingBag size={20} /><span><b>{n} {n === 1 ? 'item' : 'itens'}</b> · {brl(total(cart, MENU))}</span><em>Revisar pedido →</em>
+            <ShoppingBag size={20} /><span><b>{n} {n === 1 ? 'item' : 'itens'}</b> · {brl(total(cart, menu))}</span><em>Revisar pedido →</em>
           </motion.button>
         )}
       </AnimatePresence>
 
       <PrivacyNotice />
-      <CartDrawer menu={MENU} open={open} onClose={close} cart={cart} onAdd={add} onSub={sub} onRemove={remove} onClear={() => setCart({})} info={info} setInfo={setInfo} />
+      <CartDrawer menu={menu} open={open} onClose={close} cart={cart} onAdd={add} onSub={sub} onRemove={remove} onClear={() => setCart({})} info={info} setInfo={setInfo} />
     </>
   );
 }

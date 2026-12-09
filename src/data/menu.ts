@@ -16,6 +16,7 @@ export type MenuItem = {
   tag?: string;
   available?: boolean; // false: aparece como "Esgotado" e não entra no carrinho
   img?: string; // foto que aparece no topo da coluna ao passar o mouse; sem foto fica a da categoria
+  sort?: number; // ordem no cardápio (o painel muda); sem ela vale a ordem desta lista
 };
 
 // img: foto do topo da coluna do cardápio

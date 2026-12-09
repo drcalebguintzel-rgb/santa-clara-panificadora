@@ -22,5 +22,7 @@ function cspMeta(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), cspMeta()],
+  // duas páginas: o site (index.html) e o painel do dono (admin/index.html)
+  build: { rollupOptions: { input: { site: fileURLToPath(new URL('./index.html', import.meta.url)), admin: fileURLToPath(new URL('./admin/index.html', import.meta.url)) } } },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 });

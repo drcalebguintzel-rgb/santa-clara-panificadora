@@ -8,10 +8,11 @@
     "dev:celular": "vite --host",
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
-    "test": "node src/lib/order.test.ts && node src/lib/hours.test.ts && node src/lib/csp.test.ts",
+    "test": "node src/lib/order.test.ts && node src/lib/hours.test.ts && node src/lib/csp.test.ts && node src/lib/catalog.test.ts",
     "audit": "npm audit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "lenis": "^1.3.30",
     "lucide-react": "^1.73.0",
     "motion": "^11.18.2",
