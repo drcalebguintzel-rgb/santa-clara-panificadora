@@ -23,7 +23,7 @@ npm run dev:celular  # abre para celulares no mesmo Wi-Fi
 | Cores e estilos (paleta: madeira `--wood`, madeira escura `--wood-d`, carvalho `--oak`, preto `--ink`, bege `--paper`) | `src/index.css` |
 | Nome, CNPJ, razão social, telefones, e-mail | `src/data/empresa.ts` |
 | Políticas (privacidade, termos, trocas, cookies) | `src/components/Policies.tsx` |
-| Abertura da home: "SANTA CLARA" com um bolo de camadas no meio que se abre conforme se rola (7 camadas em `public/img/bolo/`, posições em `src/data/bolo-layers.json`, textos de cada camada em `CH`). **Imagem de referência**: trocar por fotos reais de um bolo da casa e conferir os textos | `src/components/CakeStory.tsx` |
+| Abertura da home: "SANTA CLARA" com um bolo de camadas no meio que se abre conforme se rola (7 camadas em `public/img/bolo/`, posições em `src/data/bolo-layers.json`, textos de cada camada em `CH`; roda também com "reduzir movimento", porque só se move com a rolagem). **Imagem de referência**: trocar por fotos reais de um bolo da casa e conferir os textos | `src/components/CakeStory.tsx` |
 | Como pedir (scrollytelling) | `src/components/HowTo.tsx` |
 | Rolagem suave (Lenis) | `src/lib/smooth.ts` |
 | Painel do dono `/admin/` (login, preços, esgotado, fotos) | `src/admin/`, `src/lib/repo.ts`, `supabase/schema.sql`. Como ligar: [`docs/PAINEL.md`](docs/PAINEL.md) |

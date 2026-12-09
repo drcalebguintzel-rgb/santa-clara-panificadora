@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { motion, useMotionValue, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import data from '@/data/bolo-layers.json';
 import { group, rise } from '@/lib/motion';
@@ -65,7 +65,6 @@ const hidden = group(.12, .15);
 
 export function CakeStory({ ready }: { ready: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const k = useMotionValue(1);
   useEffect(() => {
@@ -102,23 +101,8 @@ export function CakeStory({ ready }: { ready: boolean }) {
     </>
   );
 
-  // "reduzir movimento": sem rolagem pinada. Bolo montado + os textos em lista.
-  if (reduce) {
-    return (
-      <section className="cake-static" aria-label="Santa Clara Panificadora e Confeitaria">
-        <div className="wrap">
-          <p className="cake-word" aria-hidden>SANTA CLARA</p>
-          {hero}
-          <div className="cake-stack" aria-hidden>
-            {NAMES.map((_, i) => <img key={i} src={src(i)} alt="" className="cake-layer" style={{ left: BOX[NAMES[i]].x, top: ASM[i] - 150, width: BOX[NAMES[i]].w, height: BOX[NAMES[i]].h, zIndex: 20 - i }} />)}
-          </div>
-          <ul className="cake-list">{CH.map((c) => <li key={c.t}><b>{c.t}</b>{c.d}</li>)}</ul>
-          <p className="cake-note">Ilustração de referência. O bolo real pode variar.</p>
-        </div>
-      </section>
-    );
-  }
-
+  // Roda também com "reduzir movimento": a abertura é movimento controlado pela rolagem (nada anima sozinho). Muita gente tem as
+  // animações do Windows desligadas sem saber e, com a versão estática, nunca via o efeito.
   return (
     <section ref={ref} className="cake" aria-label="Santa Clara Panificadora e Confeitaria: um bolo se abre conforme você rola">
       <div className="cake-pin">
