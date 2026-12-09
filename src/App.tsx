@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, ArrowUpRight, CakeSlice, Clock, Mail, MapPin, MessageCircle, Phone, ShoppingBag, Wheat } from 'lucide-react';
+import { CakeStory } from '@/components/CakeStory';
 import { CartDrawer } from '@/components/CartDrawer';
 import { HowTo } from '@/components/HowTo';
 import { POLICIES, Policy, forgetDevice, isPolicy, type PolicyKey } from '@/components/Policies';
@@ -236,6 +237,7 @@ export default function App() {
 
       {page ? <main id="inicio"><Policy page={page} /></main> : (
       <main id="inicio">
+        <CakeStory ready={ready} />
         <section className="hero">
           <div className="wrap hero-grid">
             <motion.div className="hero-in" variants={heroIn} initial="hidden" animate={ready ? 'show' : 'hidden'}>

@@ -392,3 +392,51 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .float-cart em { display: none; }
   .notice { left: 10px; right: 10px; bottom: 10px; flex-direction: column; align-items: stretch; }
 }
+
+/* ABERTURA DA HOME: "SANTA CLARA" com um bolo de camadas no meio que se abre conforme se rola (src/components/CakeStory.tsx) */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.cake { position: relative; height: 780vh; background: var(--paper); }
+.cake-pin { position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate; }
+.cake-glow { position: absolute; inset: 0; z-index: -3; background: radial-gradient(40% 46% at 50% 48%, rgba(179, 130, 79, .3), transparent 72%), radial-gradient(30% 30% at 88% 10%, rgba(247, 241, 230, .9), transparent 70%); }
+.cake-word { position: absolute; left: 50%; top: 42%; translate: -50% -50%; z-index: -1; margin: 0; font: 700 clamp(60px, 10.8vw, 210px)/.85 var(--serif); letter-spacing: .02em; color: var(--wood); white-space: nowrap; word-spacing: calc(var(--gap, 230px) - .26em); user-select: none; }
+.cake-word span { display: inline-block; }
+.cake-plate { position: absolute; left: 50%; top: calc(44% + 252px * var(--k, 1)); width: calc(330px * var(--k, 1)); height: calc(60px * var(--k, 1)); translate: -50% -50%; border-radius: 50%; z-index: 1; background: radial-gradient(ellipse at 50% 38%, #fffdf8, #efe6d6 68%, #d9c9ae); box-shadow: 0 20px 34px rgba(59, 36, 20, .28); outline: 2px dotted rgba(179, 130, 79, .55); outline-offset: -9px; }
+.cake-stage { position: absolute; left: 50%; top: 44%; width: 262px; height: 756px; margin: -378px 0 0 -131px; z-index: 2; }
+.cake-layer { position: absolute; top: 0; max-width: none; user-select: none; will-change: transform, opacity, filter; }
+.cake-hero { position: absolute; left: 0; right: 0; bottom: 5svh; z-index: 5; display: grid; justify-items: center; text-align: center; padding-inline: 20px; }
+.cake-hero > div, .cake-static .wrap { display: grid; justify-items: center; gap: 16px; }
+.cake-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--wood); }
+.cake-lead { max-width: 44ch; color: var(--ink-2); font-size: clamp(16px, 1.6vw, 19px); }
+.cake-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 26px; }
+.cake-corner { position: absolute; left: 24px; bottom: 22px; z-index: 5; font-size: 11px; font-weight: 700; line-height: 1.5; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-2); }
+.cake-cap { position: absolute; top: 44%; width: min(340px, 26vw); translate: 0 -50%; z-index: 6; display: grid; gap: 10px; pointer-events: none; }
+.cake-cap.right { left: calc(50% + 200px); }
+.cake-cap.left { right: calc(50% + 200px); text-align: right; justify-items: end; }
+.cake-cap h3 { font-size: clamp(26px, 2.8vw, 42px); color: var(--wood-d); }
+.cake-cap p { color: var(--ink-2); font-size: 17px; }
+.cake-cap::after { content: ''; position: absolute; top: 50%; width: 72px; height: 1px; background: linear-gradient(90deg, var(--oak), transparent); }
+.cake-cap.right::after { right: calc(100% + 14px); transform: scaleX(-1); }
+.cake-cap.left::after { left: calc(100% + 14px); }
+.cake-end { position: absolute; left: 0; right: 0; bottom: 8svh; z-index: 7; display: grid; justify-items: center; gap: 20px; text-align: center; padding-inline: 20px; }
+.cake-end-h { font-size: clamp(40px, 6vw, 84px); color: var(--wood-d); }
+.cake-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(59, 36, 20, .1); z-index: 8; }
+.cake-progress i { display: block; height: 100%; background: var(--wood); transform-origin: left; }
+.cake > .cake-pin > .cake-note, .cake-note { color: var(--ink-2); font-size: 13px; }
+.cake-pin > .cake-note { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; z-index: 4; opacity: .75; }
+@media (max-width: 860px) {
+  .cake { height: 760vh; }
+  .cake-stage { top: 52%; }
+  .cake-plate { top: calc(52% + 236px * var(--k, 1)); }
+  .cake-hero { bottom: 10svh; }
+  .cake-cta { gap: 8px 22px; }
+  .cake-word { top: 25%; width: 92%; text-align: center; white-space: normal; font-size: clamp(60px, 22vw, 150px); line-height: .88; word-spacing: normal; }
+  .cake-cap { top: auto; bottom: 8svh; left: 24px !important; right: 24px !important; width: auto; translate: none; transform: none !important; text-align: left; justify-items: start; }
+  .cake-cap::after, .cake-corner { display: none; }
+  .cake-pin > .cake-note { bottom: 12px; }
+}
+/* "reduzir movimento": sem rolagem pinada */
+.cake-static { padding: 90px 0 60px; text-align: center; }
+.cake-static .cake-word { position: static; translate: none; display: block; word-spacing: normal; font-size: clamp(60px, 14vw, 180px); }
+.cake-stack { position: relative; width: 262px; height: 560px; margin-block: 30px; }
+.cake-list { list-style: none; padding: 0; display: grid; gap: 14px; max-width: 520px; text-align: left; color: var(--ink-2); }
+.cake-list b { display: block; color: var(--wood-d); font: 700 20px/1.2 var(--serif); }
