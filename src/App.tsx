@@ -161,7 +161,8 @@ function PrivacyNotice() {
 }
 
 // rota atual: uma das políticas (#privacidade...) ou o site (null)
-const pageOf = (): PolicyKey | null => { const h = decodeURIComponent(location.hash.slice(1)); return isPolicy(h) ? h : null; };
+// sem decodeURIComponent: um link com "#%" lançava URIError e deixava a página em branco; os nomes das políticas são ASCII
+const pageOf = (): PolicyKey | null => { const h = location.hash.slice(1); return isPolicy(h) ? h : null; };
 
 export default function App() {
   const [cart, setCart] = usePersist<Cart>('sc-cart', {});
