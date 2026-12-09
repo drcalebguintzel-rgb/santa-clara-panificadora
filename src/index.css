@@ -289,6 +289,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .policy ul { padding-left: 20px; display: grid; gap: 6px; }
 .policy a { color: var(--wood); font-weight: 700; }
 .policy > .btn { margin-top: 34px; }
+.policy-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 15px; }
+.policy-table th, .policy-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink-2); }
+.policy-table th { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
 .policy-nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); }
 
 /* view transition entre o site e as políticas: sobe e aparece */

@@ -9,11 +9,12 @@ export const POLICIES = {
   termos: 'Termos de uso',
   trocas: 'Trocas, cancelamentos e reembolso',
   cookies: 'Política de cookies',
+  acessibilidade: 'Acessibilidade',
 } as const;
 export type PolicyKey = keyof typeof POLICIES;
 export const isPolicy = (h: string): h is PolicyKey => h in POLICIES;
 
-const UPDATED = '7 de dezembro de 2026';
+const UPDATED = '8 de dezembro de 2026';
 const STORAGE = ['sc-cart', 'sc-info', 'sc-aviso'];
 
 // LGPD: a pessoa apaga tudo o que o site guardou neste aparelho
@@ -27,6 +28,22 @@ export function forgetDevice() {
 const who = `${EMPRESA.razaoSocial || EMPRESA.nome}${EMPRESA.cnpj ? `, CNPJ ${EMPRESA.cnpj}` : ''}, ${ADDRESS}, ${EMPRESA.cidade}`;
 
 const BODY: Record<PolicyKey, React.ReactNode> = {
+  acessibilidade: <>
+    <p>Queremos que todo mundo consiga ver o cardápio e fazer o pedido, como prevê a Lei Brasileira de Inclusão (Lei 13.146/2015, art. 63).</p>
+    <h2>O que o site já faz</h2>
+    <ul>
+      <li>Cores com contraste mínimo AA das diretrizes WCAG 2.1.</li>
+      <li>Dá para usar tudo pelo teclado: Tab para andar, Enter para escolher, setas nos botões de opção, Esc para fechar o carrinho. O link "Pular para o cardápio" aparece no primeiro Tab.</li>
+      <li>Fotos com conteúdo têm descrição em texto; as decorativas são ignoradas por leitores de tela.</li>
+      <li>Botões com nome claro, inclusive os de ícone (como o carrinho e o + de cada item).</li>
+      <li>Se o seu aparelho estiver com "reduzir movimento", as animações ficam só no esmaecimento.</li>
+      <li>O texto pode ser ampliado pelo navegador sem quebrar a página.</li>
+    </ul>
+    <h2>Limites conhecidos</h2>
+    <p>Ainda não testamos o site com todos os leitores de tela. O mapa do Google é de terceiros e pode ter barreiras próprias; o endereço está escrito na seção de contato.</p>
+    <h2>Encontrou uma barreira?</h2>
+    <p>Fale com a gente pelo WhatsApp {EMPRESA.whatsapp} ou pelo e-mail <a href={`mailto:${EMPRESA.email}`}>{EMPRESA.email}</a>. Também anotamos o seu pedido por telefone: {EMPRESA.tel}.</p>
+  </>,
   privacidade: <>
     <p>Esta política explica quais dados o site da {EMPRESA.nome} usa, por quê, e como você controla isso. Ela segue a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
     <h2>Quem é responsável</h2>
@@ -35,19 +52,42 @@ const BODY: Record<PolicyKey, React.ReactNode> = {
     <p>O site não tem cadastro, login nem banco de dados. Guardamos só no seu próprio aparelho (no navegador): os itens do carrinho, os dados que você digitou no pedido (nome, forma de entrega, endereço, pagamento e observações) e se você já viu o aviso de privacidade. Isso serve para o carrinho não sumir se você fechar a página. Nada disso chega até nós pelo site.</p>
     <h2>Quando seus dados chegam até nós</h2>
     <p>Só quando você toca em "Enviar pelo WhatsApp". Aí o pedido abre no seu WhatsApp e você decide se envia. A partir do envio, a conversa segue as regras do WhatsApp (Meta). Usamos esses dados apenas para preparar e entregar o seu pedido, com base na execução do pedido que você fez (art. 7º, V, da LGPD).</p>
-    <h2>Pedimos só o necessário</h2>
-    <p>Nome para chamar você; endereço e bairro só se escolher entrega; data só para encomendas; forma de pagamento e troco para separar o pedido. Não pedimos CPF, e-mail nem dados de cartão.</p>
+    <h2>Pedimos só o necessário: para quê e com que base</h2>
+    <p>Não pedimos CPF, e-mail nem dados de cartão. Cada dado do pedido tem uma finalidade só, e a base legal de todos é a execução do pedido que você fez (art. 7º, V, da LGPD):</p>
+    <table className="policy-table">
+      <thead><tr><th>Dado</th><th>Para quê</th></tr></thead>
+      <tbody>
+        <tr><td>Nome</td><td>Saber de quem é o pedido</td></tr>
+        <tr><td>Endereço, bairro e referência</td><td>Entregar (só se você escolher entrega)</td></tr>
+        <tr><td>Data e horário</td><td>Preparar a encomenda para o dia certo</td></tr>
+        <tr><td>Forma de pagamento e troco</td><td>Separar o troco e combinar o pagamento</td></tr>
+        <tr><td>Observações</td><td>Preparar do jeito que você pediu</td></tr>
+      </tbody>
+    </table>
+    <h2>Por quanto tempo</h2>
+    <p>No seu aparelho: até você apagar (botão abaixo) ou limpar os dados do navegador. No nosso WhatsApp, depois que você envia: pelo tempo necessário para atender o pedido e cumprir obrigações legais, como as fiscais. Depois disso, apagamos.</p>
     <h2>Serviços de terceiros</h2>
     <ul>
       <li><b>Google Fonts</b>: entrega as fontes do site; o Google recebe o endereço IP do seu aparelho.</li>
       <li><b>Google Maps</b>: o mapa só carrega se você tocar em "Mostrar mapa". Daí o Google pode usar cookies próprios.</li>
       <li><b>WhatsApp</b>: recebe o pedido que você decidir enviar.</li>
     </ul>
-    <p>Não usamos ferramentas de anúncio, rastreamento ou estatística.</p>
+    <p>Não usamos ferramentas de anúncio, rastreamento ou estatística (analytics). Esses serviços tratam dados de acordo com as próprias políticas. O provedor que hospeda o site pode registrar acessos (endereço IP e horário) por segurança e para cumprir o Marco Civil da Internet (Lei 12.965/2014).</p>
+    <h2>Inteligência artificial</h2>
+    <p>O site não usa inteligência artificial para tomar decisões sobre você, e o atendimento pelo WhatsApp é feito por pessoas.</p>
+    <h2>Segurança e incidentes</h2>
+    <p>O site é servido por conexão segura (HTTPS) e não guarda dados em servidor. Se acontecer um incidente de segurança que possa trazer risco ou dano relevante a você, avisaremos você e a Autoridade Nacional de Proteção de Dados (ANPD), como manda o art. 48 da LGPD.</p>
     <h2>Crianças</h2>
     <p>O site não é feito para coletar dados de crianças. Pedidos devem ser feitos por um adulto responsável.</p>
-    <h2>Seus direitos</h2>
-    <p>Você pode pedir acesso, correção ou exclusão dos dados de um pedido pelo nosso WhatsApp ou e-mail. Para apagar o que está salvo neste aparelho, use o botão abaixo. Não enviamos e-mail de propaganda; se um dia enviarmos, terá link para sair da lista.</p>
+    <h2>Seus direitos (art. 18 da LGPD)</h2>
+    <ul>
+      <li>Saber se tratamos dados seus e ter acesso a eles.</li>
+      <li>Corrigir dados incompletos ou errados.</li>
+      <li>Pedir a eliminação, o bloqueio ou a anonimização.</li>
+      <li>Receber seus dados em formato que possa levar a outro fornecedor (portabilidade).</li>
+      <li>Saber com quem compartilhamos dados e revogar consentimentos (como o do mapa).</li>
+    </ul>
+    <p>Peça pelo WhatsApp {EMPRESA.whatsapp} ou pelo e-mail <a href={`mailto:${EMPRESA.email}`}>{EMPRESA.email}</a>; respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à ANPD (gov.br/anpd). Para apagar o que está salvo neste aparelho, use o botão abaixo. Não enviamos e-mail de propaganda; se um dia enviarmos, terá link para sair da lista.</p>
   </>,
   termos: <>
     <p>Ao usar este site você concorda com estes termos.</p>
@@ -55,10 +95,14 @@ const BODY: Record<PolicyKey, React.ReactNode> = {
     <p>Mostra nossos produtos e ajuda você a montar um pedido que é enviado pelo WhatsApp. O pedido só vale depois que confirmarmos a disponibilidade, o valor final e o horário pela conversa.</p>
     <h2>Preços e disponibilidade</h2>
     <p>Os preços do site são estimativas e podem mudar sem aviso. Itens podem acabar no dia. Se faltar algum item, avisamos antes de confirmar. A taxa de entrega, quando houver, é informada no WhatsApp antes da confirmação: não existe cobrança escondida.</p>
-    <h2>Fotos</h2>
-    <p>Algumas fotos são ilustrativas (créditos no rodapé). O produto pode variar na aparência.</p>
-    <h2>Contato</h2>
-    <p>{who}. {EMPRESA.tel} · {EMPRESA.email}.</p>
+    <h2>Fotos, marca e licenças</h2>
+    <p>Algumas fotos são ilustrativas e de terceiros, usadas sob licenças Creative Commons (autores e licenças nos créditos do rodapé). O produto pode variar na aparência. As fontes do site são do Google Fonts (licença SIL Open Font License). O nome e a marca Santa Clara pertencem à padaria.</p>
+    <h2>Desistência</h2>
+    <p>Para compras feitas fora da loja, o Código de Defesa do Consumidor (art. 49) prevê o direito de arrependimento. Como trabalhamos com alimentos frescos e feitos sob encomenda, se você desistir fale com a gente pelo WhatsApp o quanto antes: combinamos o cancelamento antes de começar a preparar.</p>
+    <h2>Quem vende (Decreto 7.962/2013)</h2>
+    <p>{who}. Telefone {EMPRESA.tel} · WhatsApp {EMPRESA.whatsapp} · <a href={`mailto:${EMPRESA.email}`}>{EMPRESA.email}</a>.</p>
+    <h2>Leis que valem aqui</h2>
+    <p>Código de Defesa do Consumidor (Lei 8.078/1990), Lei Geral de Proteção de Dados (Lei 13.709/2018), Marco Civil da Internet (Lei 12.965/2014), Decreto 7.962/2013 (comércio eletrônico) e Lei Brasileira de Inclusão (Lei 13.146/2015). Em caso de conflito, vale o foro do seu domicílio. Você também pode procurar o Procon ou o consumidor.gov.br.</p>
   </>,
   trocas: <>
     <p>Queremos que você saia satisfeito. Se algo não estiver certo, fale com a gente.</p>

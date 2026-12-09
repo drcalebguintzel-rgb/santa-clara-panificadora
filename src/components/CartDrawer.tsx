@@ -26,9 +26,17 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 
 function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: React.ReactNode }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div className="seg" role="radiogroup" aria-label={label}>
+    // setas trocam a opção (padrão de radiogroup); só a marcada entra no Tab
+    <div className="seg" role="radiogroup" aria-label={label} onKeyDown={(e) => {
+      const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const i = (options.findIndex((o) => o.id === value) + step + options.length) % options.length;
+      onChange(options[i].id);
+      (e.currentTarget.children[i] as HTMLElement).focus();
+    }}>
       {options.map((o) => (
-        <button key={o.id} type="button" role="radio" aria-checked={value === o.id} className={value === o.id ? 'on' : ''} onClick={() => onChange(o.id)}>{o.label}</button>
+        <button key={o.id} type="button" role="radio" aria-checked={value === o.id} tabIndex={value === o.id ? 0 : -1} className={value === o.id ? 'on' : ''} onClick={() => onChange(o.id)}>{o.label}</button>
       ))}
     </div>
   );

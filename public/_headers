@@ -1,0 +1,9 @@
+# Cabeçalhos de segurança (Netlify e Cloudflare Pages leem este arquivo; o Vite copia pra dist/).
+# Os sha256 são dos dois <script> embutidos no index.html: mudou o script, rode `npm test` (src/lib/csp.test.ts diz o hash novo).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ftUMqzkHle4Sql0oPeRjx0UxKOYmBAVNVPGIad9E+/I=' 'sha256-Kcq0P7vCkkMQvZgFYhJ81olijt4chqbTQ57rG2KbME0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.google.com https://maps.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: DENY
