@@ -25,7 +25,7 @@ npm run dev:celular  # abre para celulares no mesmo Wi-Fi
 | Políticas (privacidade, termos, trocas, cookies) | `src/components/Policies.tsx` |
 | Como pedir (scrollytelling) | `src/components/HowTo.tsx` |
 | Rolagem suave (Lenis) | `src/lib/smooth.ts` |
-| Endereço do site (GitHub Pages `drcalebguintzel-rgb.github.io/santa-clara-padaria`), prévia do WhatsApp `public/og.jpg` | `index.html` (canonical, og:, JSON-LD), `public/robots.txt`, `public/sitemap.xml` |
+| Endereço do site (GitHub Pages `drcalebguintzel-rgb.github.io/santa-clara-panificadora`), prévia do WhatsApp `public/og.jpg` | `index.html` (canonical, og:, JSON-LD), `public/robots.txt`, `public/sitemap.xml` |
 | Cabeçalhos de segurança (CSP etc.; Netlify/Cloudflare Pages) | `public/_headers` (mudou um `<script>` do `index.html`? `npm test` mostra o hash novo) |
 | Tela de carregamento (só na 1ª visita da sessão) | `index.html` (`#boot`) e `src/lib/boot.ts` |
 | Fotos | `public/img/` |
