@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://drcalebguintzel-rgb.github.io/santa-clara-panificadora/sitemap.xml
+Sitemap: https://santaclarapanificadora.github.io/sitemap.xml
